@@ -18,7 +18,7 @@ import requests
 # ---------------------------------------------------------------------------
 API_BASE = os.getenv(
     "API_BASE_URL",
-    "https://edusense-ai-edtech-recommender-system-1.onrender.com"
+    "https://edusense-ai-edtech-recommender-system.onrender.com"
 )
 
 # ---------------------------------------------------------------------------
