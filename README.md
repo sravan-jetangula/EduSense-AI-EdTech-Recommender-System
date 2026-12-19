@@ -1,219 +1,86 @@
-# 🎯 EduSense AI — EdTech Recommender System
+# EduSense AI — Learning Analytics & Study Recommendations
 
-A production-ready, AI-powered personalised learning recommender system for JEE / NEET aspirants.  
-The system analyses student performance data and generates **step-by-step study plans with targeted questions**, along with a debugging case study.
+EduSense is an academic AI/ML application that analyses student-performance data and produces structured study recommendations. The current recommender is primarily **feature-based and rule-driven**; this repository should be treated as an academic project, not a production educational platform.
 
----
+## What is implemented
 
-## 🌐 Deployment
+- FastAPI backend and Streamlit frontend.
+- Student-performance data normalisation and analytics.
+- Cohort-relative performance profiling.
+- Configurable recommendation rules for concept building, revision and practice.
+- Study-plan output with targeted questions.
+- Leaderboard calculation and a debugging case study.
 
-- **Frontend:** Streamlit Community Cloud (entry point: `streamlit_app.py`).
-- **Backend:** Render FastAPI web service, defined explicitly in `render.yaml` and built with `Dockerfile.backend`.
-- **Backend health check:** `/health`.
+## Architecture
 
-### Deploy the backend on Render
+```mermaid
+flowchart TD
+    A[Student performance data] --> B[FastAPI backend]
+    B --> C[Data normalisation]
+    C --> D[Performance features]
+    D --> E[Cohort-relative profile]
+    E --> F[Configurable recommendation rules]
+    F --> G[Study plan and analytics]
+    G --> H[Streamlit frontend]
+```
 
-1. In Render, choose **New → Blueprint** and connect this GitHub repository.
-2. Render reads the root `render.yaml` and creates a dedicated service named `edusense-ai-api` using `Dockerfile.backend` (not the Streamlit Dockerfile).
-3. Wait for the deployment and verify `https://edusense-ai-api.onrender.com/health` returns JSON with `"status": "ok"`.
-4. In Streamlit Community Cloud → app → **Settings → Secrets**, set `API_BASE_URL = "https://edusense-ai-api.onrender.com"` if the app needs an explicit override. Reboot the Streamlit app.
-5. Do not use the Streamlit app URL as `API_BASE_URL`. The frontend and API are separate services.
+## Repository structure
 
-The previous `edusense-ai-edtech-recommender-system.onrender.com` address is not safe to use as an API URL while it returns Streamlit HTML instead of FastAPI JSON.
+- `backend/` — API routes, analytics and recommendation services.
+- `frontend/` — Streamlit application.
+- `data/` — sample data and configuration.
+- `debug/` — debugging case study.
+- `Dockerfile.backend`, `Dockerfile.frontend` — container build definitions.
+- `render.yaml` — backend service blueprint.
 
----
+## Local setup
 
-## 📁 Project Structure
+Use Python 3.11 or a Python version supported by the pinned dependencies.
 
-edtech_recommender/
+```bash
+git clone https://github.com/sravan-jetangula/EduSense-AI-EdTech-Recommender-System.git
+cd EduSense-AI-EdTech-Recommender-System
 
-├── backend/  
-│   ├── main.py                        # FastAPI app + API endpoints  
-│   ├── services/  
-│   │   ├── analytics_service.py       # Performance analysis & leaderboard  
-│   │   └── recommender_service.py     # Study plan generator  
-│   └── utils/  
-│       └── data_processor.py          # Data normalization utilities  
+python -m venv .venv
+# Windows PowerShell:
+.venv\Scripts\Activate.ps1
+# macOS/Linux:
+# source .venv/bin/activate
 
-├── frontend/  
-│   └── app.py                         # Streamlit UI  
-
-├── data/  
-│   ├── sample_data/  
-│   │   ├── student_performance.json  
-│   │   ├── question_bank.json  
-│   │   └── dost_config.json  
-│   └── sample_outputs/  
-
-├── debug/  
-│   └── debug_fixed.py                 # Bug explanation and fix  
-
-├── Dockerfile.backend  
-├── Dockerfile.frontend  
-├── requirements.txt  
-└── README.md  
-
----
-
-## 🚀 Quick Start
-
-### 1. Install Dependencies
+python -m pip install --upgrade pip
 pip install -r requirements.txt
+```
 
-### 2. Start Backend
-uvicorn backend.main:app --reload --port 8000
+Start the backend and frontend in separate terminals:
 
-### 3. Start Frontend
-streamlit run frontend/app.py
+```bash
+uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
 
-### 4. Run Debug Module
-python debug/debug_fixed.py
+```bash
+streamlit run streamlit_app.py
+```
 
-Access:
-- UI → http://localhost:8501  
-- API Docs → http://localhost:8000/docs  
+- Frontend: http://localhost:8501
+- API documentation: http://localhost:8000/docs
+- Health endpoint: http://localhost:8000/health
 
----
+## Recommendation approach
 
-## 🧠 Recommender System Approach
+The project represents each student with performance, completion, skip-rate and speed-related features. It compares a student's feature vector with cohort statistics and applies configurable rules to produce a study plan. The repository documents the scoring and recommendation rules in the implementation and sample configuration.
 
-The system uses a **cohort-relative profiling + rule-based recommendation engine**.
+## Deployment status
 
----
+Deployment configuration is present for a separately hosted Streamlit frontend and FastAPI backend. **A deployment configuration is not proof that a public deployment is currently healthy.** No live URL is advertised here until both services have been smoke-tested end to end.
 
-### 1. Feature Vectorisation
+## Limitations
 
-Each student is represented as:
+- Recommendations are driven by configured rules and engineered features; this is not a trained deep-learning recommender.
+- Results depend on the quality and representativeness of the supplied dataset.
+- Sample data is for demonstration and must not be interpreted as real student records.
+- Authentication, production data governance, monitoring and operational controls are outside the current project scope.
+- No UI screenshots are committed yet; add real captures after a verified local or hosted run.
 
-[physics_avg, chemistry_avg, math_avg, biology_avg, completion_rate, (1 - skip_rate), speed_normalised]
+## Author
 
-All values are scaled between 0 and 1.
-
----
-
-### 2. Cohort-Relative Profiling
-
-Instead of raw scores:
-
-student_profile = student_vector - cohort_average  
-student_profile = student_profile / ||student_profile||
-
-This helps identify **relative strengths and weaknesses**.
-
----
-
-### 3. DOST-Based Recommendation Rules
-
-Rules are dynamically read from configuration:
-
-| Condition | Recommendation |
-|----------|--------------|
-| Score < 40% | Concept Building |
-| High skip rate | Formula Revision |
-| Low completion | Revision |
-| 40–60% | Practice Assignment |
-| 60–75% | Practice/Test |
-| ≥75% | Speed / Accuracy |
-
----
-
-### 4. Step-by-Step Study Plan
-
-Each student receives a structured plan:
-
-Step 1 → Concept building (weak topic)  
-Step 2 → Formula revision  
-Step 3 → Practice questions  
-Step 4 → Mock test  
-Step 5 → Speed / accuracy improvement  
-
-Each step includes:
-- Target topic  
-- Objective  
-- **Specific practice questions**
-
----
-
-## 🔧 Data Preprocessing
-
-### Marks Normalisation
-Handles multiple formats:
-- "39/100"
-- "+48 -8"
-- "49/120 (40.8%)"
-- Raw numbers
-
----
-
-### ID Normalisation
-Supports:
-- MongoDB ObjectId format  
-- Plain string IDs  
-
----
-
-### Difficulty Mapping
-- 1–2 → Easy  
-- 3 → Medium  
-- 4+ → Hard  
-
----
-
-### Deduplication
-- Removes duplicate questions  
-- Ensures clean dataset  
-
----
-
-## 🐞 Debugging Case Study
-
-### Problem
-All students were receiving identical recommendations.
-
-### Root Cause
-A variable overwrite bug replaced the personalised profile with the cohort average.
-
-### Fix
-Correct normalization applied to the student's deviation vector.
-
-### Result
-Each student now receives **unique and personalised recommendations**.
-
----
-
-## 📊 Leaderboard Formula
-
-composite =  
-0.50 × performance  
-+ 0.20 × consistency  
-+ 0.20 × completion rate  
-+ 0.10 × speed  
-
----
-
-## 🔌 API Endpoints
-
-| Method | Endpoint | Description |
-|--------|--------|------------|
-| GET | / | Health check |
-| GET | /students | List students |
-| GET/POST | /analyze/{id} | Performance analysis |
-| GET/POST | /recommend/{id} | Study plan |
-| GET | /leaderboard | Rankings |
-| GET | /question/{id} | Question details |
-
----
-
-## 🔮 Future Improvements
-
-- Spaced repetition system  
-- Collaborative filtering  
-- LLM-based explanations  
-- Real-time adaptive learning  
-- Database integration (PostgreSQL)  
-- Authentication & dashboards  
-
----
-
-Author
 Sravan Kumar Jetangula
