@@ -5,8 +5,21 @@ The system analyses student performance data and generates **step-by-step study 
 
 ---
 
-## 🌐 Live Demo
-https://edusense-ai-edtech-recommender-system.onrender.com/
+## 🌐 Deployment
+
+- **Frontend:** Streamlit Community Cloud (entry point: `streamlit_app.py`).
+- **Backend:** Render FastAPI web service, defined explicitly in `render.yaml` and built with `Dockerfile.backend`.
+- **Backend health check:** `/health`.
+
+### Deploy the backend on Render
+
+1. In Render, choose **New → Blueprint** and connect this GitHub repository.
+2. Render reads the root `render.yaml` and creates a dedicated service named `edusense-ai-api` using `Dockerfile.backend` (not the Streamlit Dockerfile).
+3. Wait for the deployment and verify `https://edusense-ai-api.onrender.com/health` returns JSON with `"status": "ok"`.
+4. In Streamlit Community Cloud → app → **Settings → Secrets**, set `API_BASE_URL = "https://edusense-ai-api.onrender.com"` if the app needs an explicit override. Reboot the Streamlit app.
+5. Do not use the Streamlit app URL as `API_BASE_URL`. The frontend and API are separate services.
+
+The previous `edusense-ai-edtech-recommender-system.onrender.com` address is not safe to use as an API URL while it returns Streamlit HTML instead of FastAPI JSON.
 
 ---
 
