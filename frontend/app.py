@@ -12,6 +12,8 @@ Deployment:
 import os
 import streamlit as st
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 # ---------------------------------------------------------------------------
 # API BASE — reads from environment variable for Render deployment
@@ -19,6 +21,24 @@ import requests
 API_BASE = os.getenv(
     "API_BASE_URL",
     "https://edusense-ai-edtech-recommender-system.onrender.com"
+).rstrip("/")
+
+# Render free instances can take time to wake up. Retry transient gateway and
+# connection failures instead of failing the first request during a cold start.
+API_SESSION = requests.Session()
+API_SESSION.mount(
+    "https://",
+    HTTPAdapter(
+        max_retries=Retry(
+            total=2,
+            connect=2,
+            read=1,
+            status=2,
+            backoff_factor=1.0,
+            status_forcelist=(502, 503, 504),
+            allowed_methods=frozenset({"GET", "POST"}),
+        )
+    ),
 )
 
 # ---------------------------------------------------------------------------
@@ -116,8 +136,7 @@ h1, h2, h3 { font-family: 'DM Serif Display', serif; }
 def _api(method: str, path: str):
     """Shared API caller. Returns JSON or None on error."""
     try:
-        fn = requests.get if method == "GET" else requests.post
-        r = fn(f"{API_BASE}{path}", timeout=15)
+        r = API_SESSION.request(method, f"{API_BASE}{path}", timeout=(15, 90))
         r.raise_for_status()
         return r.json()
     except requests.exceptions.ConnectionError:
