@@ -134,23 +134,61 @@ h1, h2, h3 { font-family: 'DM Serif Display', serif; }
 # ---------------------------------------------------------------------------
 
 def _api(method: str, path: str):
-    """Shared API caller. Returns JSON or None on error."""
+    """Call the FastAPI backend safely; never assume every response is JSON."""
+    url = f"{API_BASE}{path}"
     try:
-        r = API_SESSION.request(method, f"{API_BASE}{path}", timeout=(15, 90))
-        r.raise_for_status()
-        return r.json()
+        response = API_SESSION.request(
+            method,
+            url,
+            headers={"Accept": "application/json"},
+            timeout=(20, 120),
+        )
     except requests.exceptions.ConnectionError:
         st.error(
-            f"❌ Cannot connect to API at `{API_BASE}`. "
-            "Check that the backend service is running on Render and the "
-            "`API_BASE_URL` environment variable is set correctly."
+            f"❌ Cannot connect to the backend at `{API_BASE}`. "
+            "Check the Render Web Service status and its deployment logs."
         )
         return None
     except requests.exceptions.Timeout:
-        st.warning("⏳ Request timed out. The backend may be waking up — please try again.")
+        st.warning(
+            "⏳ The backend did not respond in time. Render may be waking up; "
+            "please retry in a moment."
+        )
         return None
-    except Exception as e:
-        st.error(f"API error ({path}): {e}")
+    except requests.exceptions.RequestException as exc:
+        st.error(f"Network error while calling `{path}`: {exc}")
+        return None
+
+    content_type = response.headers.get("Content-Type", "").lower()
+    body = (response.text or "").strip()
+
+    if not response.ok:
+        detail = " ".join(body.split())[:240] or "The server returned an empty response."
+        st.error(
+            f"Backend request failed for `{path}` "
+            f"(HTTP {response.status_code}). Response: {detail}"
+        )
+        return None
+
+    if "json" not in content_type:
+        detail = " ".join(body.split())[:240] or "The server returned an empty response."
+        st.error(
+            f"Backend returned a non-JSON response for `{path}` "
+            f"(HTTP {response.status_code}, Content-Type: "
+            f"{content_type or 'not provided'}). "
+            f"Response preview: {detail}. "
+            "This usually means the Render service is serving an error page "
+            "or the API deployment is not running the FastAPI application."
+        )
+        return None
+
+    try:
+        return response.json()
+    except requests.exceptions.JSONDecodeError:
+        st.error(
+            f"Backend response for `{path}` was labelled as JSON but could not "
+            "be decoded. Check the Render backend logs."
+        )
         return None
 
 
