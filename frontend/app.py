@@ -18,9 +18,11 @@ from urllib3.util.retry import Retry
 # ---------------------------------------------------------------------------
 # API BASE — reads from environment variable for Render deployment
 # ---------------------------------------------------------------------------
+# Dedicated Render FastAPI service (defined in render.yaml).
+# Override with API_BASE_URL if the Render service receives a different URL.
 API_BASE = os.getenv(
     "API_BASE_URL",
-    "https://edusense-ai-edtech-recommender-system.onrender.com"
+    "https://edusense-ai-api.onrender.com"
 ).rstrip("/")
 
 # Render free instances can take time to wake up. Retry transient gateway and
