@@ -1,23 +1,10 @@
-# EdTech AI Recommender – Python Dependencies
-# Install with: pip install -r requirements.txt
-
-# API framework
-fastapi==0.110.0
-uvicorn[standard]==0.29.0
-
-# Frontend
-streamlit==1.33.0
-
-# Data & numerics
-pandas==2.2.1
+# Compatible, reproducible dependencies for Streamlit Cloud (Python 3.11)
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+streamlit==1.41.1
+pandas==2.2.3
 numpy==1.26.4
-
-# HTML parsing (for strip_html)
 beautifulsoup4==4.12.3
-
-# HTTP client (used in Streamlit)
-requests==2.31.0
-
-# Utilities
-python-multipart==0.0.9
-pydantic==2.7.0
+requests==2.32.3
+python-multipart==0.0.20
+pydantic==2.10.4
