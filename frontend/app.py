@@ -22,7 +22,7 @@ from urllib3.util.retry import Retry
 # Override with API_BASE_URL if the Render service receives a different URL.
 API_BASE = os.getenv(
     "API_BASE_URL",
-    "https://edusense-ai-api.onrender.com"
+    "https://edusense-ai-edtech-recommender-system-1.onrender.com"
 ).rstrip("/")
 
 # Render free instances can take time to wake up. Retry transient gateway and
