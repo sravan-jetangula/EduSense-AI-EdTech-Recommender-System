@@ -1,10 +1,8 @@
-# Compatible, reproducible dependencies for Streamlit Cloud (Python 3.11)
-fastapi==0.115.6
-uvicorn[standard]==0.34.0
-streamlit==1.41.1
-pandas==2.2.3
-numpy==1.26.4
-beautifulsoup4==4.12.3
-requests==2.32.3
-python-multipart==0.0.20
-pydantic==2.10.4
+# Runtime dependencies tested for modern Streamlit Cloud Python (including Python 3.14).
+# Avoid old native-extension pins that force source builds on newer interpreters.
+streamlit==1.68.0
+fastapi==0.168.3
+uvicorn==0.58.0
+pydantic==2.14.4
+requests==2.32.5
+beautifulsoup4==4.14.3
