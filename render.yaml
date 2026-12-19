@@ -1,0 +1,16 @@
+# Render Blueprint: deploy the FastAPI backend as a dedicated Docker web service.
+# The Streamlit frontend remains hosted separately on Streamlit Community Cloud.
+services:
+  - type: web
+    name: edusense-ai-api
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    autoDeployTrigger: commit
+    dockerfilePath: ./Dockerfile.backend
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "10000"
